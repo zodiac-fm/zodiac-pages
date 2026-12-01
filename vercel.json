@@ -11,6 +11,17 @@
   "crons": [{"path": "/api/funnel-production-cron", "schedule": "0 1,15 * * *"}],
   "headers": [
     {
+      "source": "/bands/together-01/:path*",
+      "headers": [
+        {"key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
+        {"key": "Referrer-Policy", "value": "no-referrer"},
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "X-Frame-Options", "value": "DENY"},
+        {"key": "X-Robots-Tag", "value": "noindex, nofollow"},
+        {"key": "Cache-Control", "value": "no-store"}
+      ]
+    },
+    {
       "source": "/funnel/tracker/:path*",
       "headers": [
         {"key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups"},
