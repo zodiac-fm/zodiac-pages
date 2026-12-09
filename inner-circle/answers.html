@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Inner Circle answers · Zodiac.fm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+  <style>
+    @font-face{font-family:Switzer;src:url('../landers/reveal-assets/Switzer-Regular.otf') format('opentype');font-display:swap}
+    @font-face{font-family:Switzer;src:url('../landers/reveal-assets/Switzer-Semibold.otf') format('opentype');font-weight:600;font-display:swap}
+    :root{--ink:#20201e;--muted:#5c5c57;--line:#cacac6;--rose:#b42967;--paper:#fffffe}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 Switzer,Arial,sans-serif}
+    header{border-bottom:1px solid var(--line);padding:18px max(20px,calc((100vw - 920px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .logo{width:145px;height:auto}.mark{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:600}
+    main{max-width:920px;margin:auto;padding:38px 20px 90px}h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:-.025em}h1{font-size:clamp(48px,7vw,74px);line-height:1;margin:0 0 12px}h2{font-size:32px;margin:0 0 14px}.intro{color:var(--muted);margin:0 0 30px}
+    .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0}.toolbar input{flex:1;min-width:230px;height:50px;border:1px solid var(--ink);border-radius:2px;padding:12px 14px;font:inherit}.toolbar a{color:var(--ink);text-underline-offset:3px}
+    .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0 28px}.stat{border-top:2px solid var(--ink);padding:10px 0}.stat strong{display:block;font-size:28px;font-weight:600}.stat span{color:var(--muted);font-size:13px}
+    .dates{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0;margin:0 0 26px}.date-list{display:flex;gap:9px;flex-wrap:wrap}.date-chip{border:1px solid var(--line);padding:8px 11px;font-size:14px}.date-chip strong{color:var(--rose)}
+    .person{border-top:1px solid var(--line)}.person:last-child{border-bottom:1px solid var(--line)}.person summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:14px;padding:16px 4px}.person summary::-webkit-details-marker{display:none}.person summary:after{content:'+';color:var(--rose);font-size:22px;line-height:1}.person[open] summary:after{content:'−'}.person summary b{display:block;overflow-wrap:anywhere}.person summary small{display:block;color:var(--muted);font-size:13px;margin-top:4px}.person-content{padding:0 4px 22px}.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}.answer-label{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}.answer-value{white-space:pre-wrap;overflow-wrap:anywhere}.history{font-size:13px;color:var(--muted);margin-top:18px}.history p{margin:6px 0}
+    .notice{border:1px solid var(--line);padding:18px;margin:20px 0}.notice a{color:var(--rose)}#results-status{color:var(--muted)}.prior{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}.prior summary{font-size:14px;padding:7px 0}.prior .answers{padding:8px 0 18px}
+    @media(max-width:640px){header{padding:16px 20px}.logo{width:130px}main{padding-top:30px}.summary{grid-template-columns:repeat(3,minmax(0,1fr))}.answers{grid-template-columns:1fr}.date-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+</head>
+<body>
+<header><img class="logo" src="../site/assets/home-t7/logo-black.svg" alt="Zodiac.fm"><span class="mark">Inner Circle · private answers</span></header>
+<main>
+  <h1>Inner Circle answers</h1>
+  <p class="intro">Use this to choose the Zoom date and find any member's answers later. Only Michael's company sign-in can load the responses.</p>
+  <div id="notice" class="notice" hidden></div>
+  <div id="content" hidden>
+    <div class="summary"><div class="stat"><strong id="people-count">0</strong><span>people</span></div><div class="stat"><strong id="response-count">0</strong><span>responses</span></div><div class="stat"><strong id="text-count">0</strong><span>checked the text box here</span></div></div>
+    <section class="dates"><h2>Best call dates</h2><div id="date-list" class="date-list"></div><p class="history">Counts use each person's latest answer. “Any day” and “recording” are shown separately.</p></section>
+    <div class="toolbar"><input id="search" type="search" placeholder="Find someone by email or city" aria-label="Find someone by email or city"><a href="/api/inner-circle-feedback-export">Download CSV</a></div>
+    <p id="results-status" role="status"></p><div id="people"></div>
+  </div>
+</main>
+<script>
+  const $=id=>document.getElementById(id);
+  const labels={matchmaking:'Match with other people',family:'Family plan',charts:'Integrated chart readings',nature:'White noise and nature sounds',genres:'More music genres',community:'Member community',healers:'Tools for healers',guided:'Personalized guided sessions',conversations:'Michael interviews guests',podcast:'Strange Frequencies podcast'};
+  const days={'2026-12-17':'Dec 17','2026-12-18':'Dec 18','2026-12-19':'Dec 19','2026-12-20':'Dec 20',any:'Any day',recording:'Recording'};
+  const pretty=value=>new Date(value).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'});
+  const answer=(parent,label,value)=>{const box=document.createElement('div'),caption=document.createElement('span'),text=document.createElement('div');caption.className='answer-label';caption.textContent=label;text.className='answer-value';text.textContent=value||'—';box.append(caption,text);parent.append(box)};
+  const showNotice=(message,link)=>{const note=$('notice');note.replaceChildren(document.createTextNode(message));if(link){const a=document.createElement('a');a.href='/funnel/tracker';a.textContent=' Sign in at the company page tracker';note.append(a)}note.hidden=false};
+  function showAnswers(parent,r){
+    const grid=document.createElement('div');grid.className='answers';
+    answer(grid,'Best date',days[r.call_date]||r.call_date);answer(grid,'Usually free',(r.times||[]).join(', '));
+    answer(grid,'Location and time zone',`${r.location||''}\n${r.timezone||''}`);answer(grid,'Ideas selected',(r.ideas||[]).map(x=>labels[x]||x).join(', '));
+    answer(grid,'Their own idea',r.new_idea);answer(grid,'Mobile and text consent',r.sms_consent?`${r.phone}\nBox checked ${pretty(r.sms_consent_at||r.submitted_at)}`:r.phone?`${r.phone}\nNo opt-in on this form`:'No number given');
+    parent.append(grid);
+  }
+  let people=[];
+  function render(){
+    const q=$('search').value.trim().toLowerCase();const shown=people.filter(p=>`${p.email} ${p.latest.location}`.toLowerCase().includes(q));
+    $('results-status').textContent=`${shown.length} ${shown.length===1?'person':'people'} shown`;$('people').replaceChildren();
+    shown.forEach(person=>{
+      const details=document.createElement('details');details.className='person';
+      const summary=document.createElement('summary'),head=document.createElement('span'),name=document.createElement('b'),meta=document.createElement('small');
+      name.textContent=person.email;meta.textContent=`${person.latest.location} · ${days[person.latest.call_date]||person.latest.call_date} · ${pretty(person.latest.submitted_at)}`;
+      head.append(name,meta);summary.append(head);details.append(summary);
+      const content=document.createElement('div');content.className='person-content';showAnswers(content,person.latest);
+      person.records.slice(1).forEach(r=>{const prior=document.createElement('details');prior.className='prior';const title=document.createElement('summary');title.textContent=`Earlier answer · ${pretty(r.submitted_at)}`;prior.append(title);showAnswers(prior,r);content.append(prior)});
+      details.append(content);$('people').append(details);
+    });
+  }
+  async function load(){
+    try{
+      const response=await fetch('/api/inner-circle-feedback-export?format=json',{cache:'no-store'});
+      if(response.status===403){showNotice('Sign in with Michael’s Zodiac Google account, then return here and refresh.',true);return}
+      if(!response.ok)throw new Error('load_failed');
+      const data=await response.json(),records=Array.isArray(data.records)?data.records:[];
+      const byEmail=new Map();records.forEach(r=>{const key=String(r.email||'').toLowerCase();if(!key)return;if(!byEmail.has(key))byEmail.set(key,[]);byEmail.get(key).push(r)});
+      people=[...byEmail].map(([email,group])=>({email,records:group,latest:group[0]})).sort((a,b)=>b.latest.submitted_at.localeCompare(a.latest.submitted_at));
+      $('people-count').textContent=people.length;$('response-count').textContent=records.length;$('text-count').textContent=people.filter(p=>p.records.some(r=>r.sms_consent)).length;
+      const counts={};people.forEach(p=>{const key=p.latest.call_date;counts[key]=(counts[key]||0)+1});
+      Object.entries(days).forEach(([key,label])=>{const chip=document.createElement('div');chip.className='date-chip';chip.textContent=`${label}: `;const n=document.createElement('strong');n.textContent=counts[key]||0;chip.append(n);$('date-list').append(chip)});
+      $('content').hidden=false;$('search').addEventListener('input',render);render();
+    }catch{showNotice('Answers could not load. Refresh this page to try again.',false)}
+  }
+  load();
+</script>
+</body>
+</html>
